@@ -1,0 +1,64 @@
+{% extends "base_public.html" %}
+
+{% block title %}Terms & Conditions | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;">
+      <a href="{% url 'dashboard:privacy_policy' %}" class="btn btn-outline-stone btn-sm">Privacy Policy</a>
+      <a href="{% url 'dashboard:terms_of_service' %}" class="btn btn-secondary btn-sm">Terms &amp; Conditions</a>
+    </div>
+
+    <div class="eyebrow" style="margin-bottom: 10px;">Medical Services &amp; Client Agreement (Kenya)</div>
+    <h1 class="display-serif section-title">Terms &amp; Conditions</h1>
+    <p class="lead-serif" style="margin-top: 12px;">
+      Effective Version {{ LEGAL_POLICY_VERSION }} · Please read these terms carefully before booking home healthcare or creating an account with {{ BRAND_NAME }}.
+    </p>
+
+    <div class="feature-card" style="margin-top: 28px; gap: 22px;">
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">1. Scope of Home Healthcare Services</h2>
+        <p style="margin: 0; color: var(--stone);">
+          {{ BRAND_NAME }} coordinates professional home-based Physiotherapy, Occupational Therapy, Counseling, Maternal &amp; Child Health, Nutritional Services, and Family Planning across {{ BRAND_LOCATION }}. Care plans are personalised following an initial clinical assessment.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">2. Emergency Care Disclaimer</h2>
+        <p style="margin: 0; color: var(--stone);">
+          <strong>Home healthcare is not an emergency ambulance or intensive-care service.</strong> In the event of sudden chest pain, severe breathing difficulty, heavy bleeding, loss of consciousness, or any life-threatening medical emergency, immediately call <strong>999 / 112</strong> or go to the nearest hospital emergency department.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">3. Informed Consent &amp; Accurate Health Disclosure</h2>
+        <p style="margin: 0; color: var(--stone);">
+          Clients and legal guardians agree to provide truthful, complete information regarding current medications, allergies, surgical history, and physician referrals so our caregivers can deliver safe, appropriate home care. Clinical procedures require informed consent prior to treatment.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">4. Home Environment &amp; Caregiver Safety</h2>
+        <p style="margin: 0; color: var(--stone);">
+          To protect both patients and visiting clinicians, clients agree to maintain a safe, respectful home environment during scheduled visits. {{ BRAND_NAME }} reserves the right to pause or terminate home visits if a caregiver faces harassment, unsafe conditions, or non-disclosure of critical safety risks.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">5. Scheduling, Cancellations &amp; Fees</h2>
+        <p style="margin: 0; color: var(--stone);">
+          Home visit fees are communicated clearly prior to confirmation. Please notify our care coordinator via <strong>{{ BRAND_PHONE }}</strong> at least 12 hours before a scheduled visit if you need to reschedule or cancel.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">6. Governing Law</h2>
+        <p style="margin: 0; color: var(--stone);">
+          These Terms &amp; Conditions are governed by the laws of the <strong>Republic of Kenya</strong>. Any disputes shall be resolved amicably in the first instance through our care leadership at <strong>{{ BRAND_EMAIL }}</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

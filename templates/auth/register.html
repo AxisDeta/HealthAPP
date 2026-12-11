@@ -1,0 +1,93 @@
+{% extends "base_public.html" %}
+
+{% block title %}Create Account | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow" style="max-width: 600px;">
+    <div class="form-card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Client Registration</div>
+      <h1 class="display-serif" style="font-size: 38px; margin: 0 0 8px;">Join {{ BRAND_NAME }}</h1>
+      <p style="color: var(--stone); margin: 0 0 24px; font-size: 15px;">
+        Create your account to request home healthcare visits, track upcoming appointments, and share your care experience.
+      </p>
+
+      <a href="{% url 'dashboard:google_login' %}?action=register" class="btn btn-google" style="width: 100%; text-align: center;">
+        {% include "includes/google_logo.html" %} Continue with Google
+      </a>
+      <div style="text-align: center; margin: 16px 0; color: var(--stone); font-size: 14px;">or create an account with email</div>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="flash flash-error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.first_name.id_for_label }}">First Name</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+            {{ form.last_name }}
+            {{ form.last_name.errors }}
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="{{ form.email.id_for_label }}">Email Address</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.phone.id_for_label }}">Phone / WhatsApp</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.location.id_for_label }}">Home Location / Estate</label>
+            {{ form.location }}
+            {{ form.location.errors }}
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.password1.id_for_label }}">Password</label>
+            {% include "includes/password_input.html" with field=form.password1 %}
+            {{ form.password1.errors }}
+            <ul class="password-rules" id="password-rules">
+              <li>At least 8 characters</li>
+              <li>At least one letter and one number</li>
+              <li>Not a common or all-numeric password</li>
+            </ul>
+          </div>
+          <div class="field">
+            <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+            {% include "includes/password_input.html" with field=form.password2 %}
+            {{ form.password2.errors }}
+          </div>
+        </div>
+
+        <label class="consent-box">
+          {{ form.agree_to_terms }}
+          <span>
+            I have read and agree to the <a href="{% url 'dashboard:privacy_policy' %}" style="text-decoration: underline;">Kenyan Medical Privacy Policy</a> and <a href="{% url 'dashboard:terms_of_service' %}" style="text-decoration: underline;">Terms &amp; Conditions</a>.
+          </span>
+        </label>
+        {{ form.agree_to_terms.errors }}
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+      </form>
+
+      <p style="text-align: center; margin: 20px 0 0; font-size: 14px; color: var(--stone);">
+        Already registered? <a href="{% url 'dashboard:login' %}" style="font-weight: 600; text-decoration: underline;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

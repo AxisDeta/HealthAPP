@@ -1,0 +1,60 @@
+{% extends "base_public.html" %}
+
+{% block title %}Complete Registration | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow" style="max-width: 600px;">
+    <div class="form-card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Google Registration</div>
+      <h1 class="display-serif" style="font-size: 38px; margin: 0 0 8px;">Complete your account</h1>
+      <p style="color: var(--stone); margin: 0 0 24px; font-size: 15px;">
+        Google verified {{ email }}. Add your contact details and accept our policies to finish creating your account.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="flash flash-error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.first_name.id_for_label }}">First Name</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+            {{ form.last_name }}
+            {{ form.last_name.errors }}
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.phone.id_for_label }}">Phone / WhatsApp</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.location.id_for_label }}">Home Location / Estate</label>
+            {{ form.location }}
+            {{ form.location.errors }}
+          </div>
+        </div>
+
+        <label class="consent-box">
+          {{ form.agree_to_terms }}
+          <span>
+            I agree to the <a href="{% url 'dashboard:privacy_policy' %}" style="text-decoration: underline;">Kenyan Medical Privacy Policy</a> and <a href="{% url 'dashboard:terms_of_service' %}" style="text-decoration: underline;">Terms &amp; Conditions</a>.
+          </span>
+        </label>
+        {{ form.agree_to_terms.errors }}
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

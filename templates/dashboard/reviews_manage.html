@@ -1,0 +1,109 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Reviews & Testimonials{% endblock %}
+{% block breadcrumb %}Reviews & Testimonials{% endblock %}
+{% block page_heading %}Reviews &amp; Testimonials Manager{% endblock %}
+
+{% block content %}
+<div class="hero-grid" style="align-items: start;">
+  <div style="display: grid; gap: 16px;">
+    {% for item in reviews %}
+      <article class="feature-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <strong style="font-size: 16px;">{{ item.author_name }}</strong>
+            <div style="font-size: 13px; color: var(--ash);">
+              {{ item.author_role|default:"Client" }}
+              {% if item.service_used %} · {{ item.service_used }}{% endif %}
+              {% if item.created_by_admin %} · Added by Care Team{% endif %}
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="pill-status {% if item.is_published %}pill-confirmed{% else %}pill-pending{% endif %}">
+              {% if item.is_published %}Published{% else %}Hidden{% endif %}
+            </span>
+            {% if item.is_featured %}
+              <span class="pill-status pill-confirmed">Featured</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="star-row">
+          {% for _ in "12345"|make_list %}
+            {% if forloop.counter <= item.rating %}★{% else %}☆{% endif %}
+          {% endfor %}
+        </div>
+
+        <p style="margin: 0; color: var(--ink);">“{{ item.quote }}”</p>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--hairline);">
+          <form method="post" action="{% url 'dashboard:toggle_review_publish' item.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-stone btn-sm">
+              {% if item.is_published %}Hide{% else %}Publish{% endif %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'dashboard:toggle_review_featured' item.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-stone btn-sm">
+              {% if item.is_featured %}Unfeature{% else %}Feature on Home{% endif %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'dashboard:delete_review' item.pk %}" onsubmit="return confirm('Delete this testimonial?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-stone btn-sm" style="color: var(--error); border-color: var(--error);">Delete</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <div class="feature-card">
+        <p style="margin: 0; color: var(--ash);">No reviews yet. Add the first testimonial using the form.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="form-card">
+    <div class="eyebrow" style="margin-bottom: 8px;">Super Admin &amp; Caregiver Action</div>
+    <h2 class="display-serif" style="font-size: 28px; margin: 0 0 16px;">Add a Client Testimonial</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.author_name.id_for_label }}">Client / Family Name</label>
+        {{ form.author_name }}
+        {{ form.author_name.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.author_role.id_for_label }}">Role / Location</label>
+        {{ form.author_role }}
+        {{ form.author_role.errors }}
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="{{ form.service_used.id_for_label }}">Service</label>
+          {{ form.service_used }}
+          {{ form.service_used.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.rating.id_for_label }}">Rating</label>
+          {{ form.rating }}
+          {{ form.rating.errors }}
+        </div>
+      </div>
+      <div class="field">
+        <label for="{{ form.quote.id_for_label }}">Testimonial Quote</label>
+        {{ form.quote }}
+        {{ form.quote.errors }}
+      </div>
+      <div style="display: flex; gap: 18px; margin: 12px 0 18px; font-size: 14px;">
+        <label style="display: inline-flex; align-items: center; gap: 8px;">
+          {{ form.is_published }} Publish immediately
+        </label>
+        <label style="display: inline-flex; align-items: center; gap: 8px;">
+          {{ form.is_featured }} Feature on landing page
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Save Testimonial</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

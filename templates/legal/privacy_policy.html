@@ -1,0 +1,66 @@
+{% extends "base_public.html" %}
+
+{% block title %}Medical Privacy Policy | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;">
+      <a href="{% url 'dashboard:privacy_policy' %}" class="btn btn-secondary btn-sm">Privacy Policy</a>
+      <a href="{% url 'dashboard:terms_of_service' %}" class="btn btn-outline-stone btn-sm">Terms &amp; Conditions</a>
+    </div>
+
+    <div class="eyebrow" style="margin-bottom: 10px;">Kenyan Medical Data Protection &amp; Confidentiality</div>
+    <h1 class="display-serif section-title">Privacy Policy</h1>
+    <p class="lead-serif" style="margin-top: 12px;">
+      Effective Version {{ LEGAL_POLICY_VERSION }} · Governed by the Kenya Data Protection Act, 2019 (Cap. 411C) and applicable Kenyan healthcare confidentiality standards.
+    </p>
+
+    <div class="feature-card" style="margin-top: 28px; gap: 22px;">
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">1. Who We Are</h2>
+        <p style="margin: 0; color: var(--stone);">
+          <strong>{{ BRAND_NAME }}</strong> (“we”, “us”) provides professional in-home healthcare services including Physiotherapy, Occupational Therapy, Counseling Services, Maternal &amp; Child Health, Nutritional Services, and Family Planning in {{ BRAND_LOCATION }}. For privacy inquiries, contact <strong>{{ BRAND_EMAIL }}</strong> or call <strong>{{ BRAND_PHONE }}</strong>.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">2. Personal &amp; Sensitive Health Data We Collect</h2>
+        <ul style="margin: 0; padding-left: 20px; color: var(--stone); display: grid; gap: 8px;">
+          <li><strong>Identity &amp; Contact Details:</strong> Full name, email address, phone/WhatsApp number, and residential estate/location for home visits.</li>
+          <li><strong>Care &amp; Clinical Context:</strong> Requested service type, care preferences, mobility/rehabilitation needs, maternal/child follow-up notes, nutrition goals, and clinical visit summaries shared with your assigned caregiver.</li>
+          <li><strong>Consent &amp; Audit Records:</strong> Timestamped acceptance of this Privacy Policy and our Terms &amp; Conditions when registering, requesting care, or publishing a testimonial.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">3. Lawful Basis &amp; Purpose of Processing</h2>
+        <p style="margin: 0; color: var(--stone);">
+          Under Sections 30 and 44–46 of the <strong>Kenya Data Protection Act, 2019</strong>, sensitive personal data relating to your health is processed strictly with your explicit consent and/or for the provision of preventative, rehabilitative, or curative home healthcare by bound healthcare professionals. We never sell or rent client or patient data to marketers.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">4. Medical Confidentiality &amp; Access Controls</h2>
+        <p style="margin: 0; color: var(--stone);">
+          Access to client visit requests and care records is restricted via authenticated accounts to authorized Chia Homecare caregivers, clinicians, and administrators. Clinical and counseling notes are treated as strictly confidential in line with Kenyan health profession ethics.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">5. Testimonials &amp; Public Reviews</h2>
+        <p style="margin: 0; color: var(--stone);">
+          Client testimonials are published only with your explicit consent. Please do not include sensitive diagnoses, national ID numbers, or private medical details inside public review text. You may request removal of any testimonial at any time.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="display-serif" style="font-size: 26px; margin: 0 0 8px;">6. Your Rights Under Kenyan Law</h2>
+        <p style="margin: 0; color: var(--stone);">
+          You have the right to be informed, access your personal data, request correction of inaccurate records, withdraw consent, or request erasure (subject to statutory medical record-keeping obligations). If you believe your privacy rights have been infringed, you may contact us at <strong>{{ BRAND_EMAIL }}</strong> or lodge a complaint with the <strong>Office of the Data Protection Commissioner (ODPC)</strong> in Kenya.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

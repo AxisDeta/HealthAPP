@@ -1,0 +1,90 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}{{ page_title }}{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<p style="color: var(--stone); margin: -12px 0 24px;">{{ page_subtitle }}</p>
+
+{% if item_type == "appointment" %}
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+    <a href="{% url 'dashboard:appointments' %}" class="btn btn-sm {% if not status_filter %}btn-secondary{% else %}btn-outline-stone{% endif %}">All</a>
+    <a href="?status=Pending" class="btn btn-sm {% if status_filter == 'Pending' %}btn-secondary{% else %}btn-outline-stone{% endif %}">Pending</a>
+    <a href="?status=Confirmed" class="btn btn-sm {% if status_filter == 'Confirmed' %}btn-secondary{% else %}btn-outline-stone{% endif %}">Confirmed</a>
+    <a href="?status=Completed" class="btn btn-sm {% if status_filter == 'Completed' %}btn-secondary{% else %}btn-outline-stone{% endif %}">Completed</a>
+  </div>
+
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Contact</th>
+          <th>Service</th>
+          <th>Scheduled For</th>
+          <th>Location &amp; Notes</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td><strong>{{ item.patient.name }}</strong></td>
+            <td>
+              <div>{{ item.patient.phone|default:"—" }}</div>
+              <div style="font-size: 12px; color: var(--ash);">{{ item.patient.email }}</div>
+            </td>
+            <td>{{ item.visit_type }}</td>
+            <td>{{ item.starts_at|date:"M d, Y · H:i" }}</td>
+            <td>
+              <div>{{ item.home_address|default:item.patient.location }}</div>
+              {% if item.notes %}<div style="font-size: 12px; color: var(--ash);">{{ item.notes|truncatechars:80 }}</div>{% endif %}
+            </td>
+            <td>
+              <form method="post" action="{% url 'dashboard:update_appointment_status' item.pk %}">
+                {% csrf_token %}
+                <select name="status" onchange="this.form.submit()" style="padding:6px 10px; border-radius:9999px; border:1px solid var(--hairline); background:var(--canvas); font-size:12px; font-weight:600;">
+                  <option value="Pending" {% if item.status == "Pending" %}selected{% endif %}>Pending</option>
+                  <option value="Confirmed" {% if item.status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+                  <option value="Completed" {% if item.status == "Completed" %}selected{% endif %}>Completed</option>
+                  <option value="Cancelled" {% if item.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="color: var(--ash);">No appointments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Client Name</th>
+          <th>Email</th>
+          <th>Phone / WhatsApp</th>
+          <th>Location</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.phone|default:"—" }}</td>
+            <td>{{ item.location|default:"Eldoret" }}</td>
+            <td>{{ item.created_at|date:"M d, Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="color: var(--ash);">No clients registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base_public.html" %}
+
+{% block title %}My Care Portal | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px;">
+      <div>
+        <div class="eyebrow" style="margin-bottom: 8px;">Client Care Portal</div>
+        <h1 class="display-serif section-title">Welcome, {{ patient.name }}.</h1>
+      </div>
+      <a href="{% url 'dashboard:reviews' %}#leave-review" class="btn btn-secondary btn-sm">Leave a Review</a>
+    </div>
+
+    <div class="hero-grid" style="align-items: start;">
+      <div style="display: grid; gap: 24px;">
+        <div class="data-table-wrap">
+          <div style="padding: 20px 22px; border-bottom: 1px solid var(--hairline);">
+            <h2 class="display-serif" style="font-size: 26px; margin: 0;">Your Home Care Visits</h2>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Scheduled For</th>
+                <th>Location</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+                <tr>
+                  <td><strong>{{ appt.visit_type }}</strong></td>
+                  <td>{{ appt.starts_at|date:"M d, Y · H:i" }}</td>
+                  <td>{{ appt.home_address|default:patient.location }}</td>
+                  <td>
+                    <span class="pill-status {% if appt.status == 'Confirmed' or appt.status == 'Completed' %}pill-confirmed{% elif appt.status == 'Pending' %}pill-pending{% else %}pill-cancelled{% endif %}">
+                      {{ appt.status }}
+                    </span>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" style="color: var(--ash);">No home care visits requested yet. Use the form to schedule your first visit.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="feature-card">
+          <div class="eyebrow">Your Submitted Testimonials</div>
+          {% for rev in my_reviews %}
+            <div style="padding-top: 10px; border-top: 1px solid var(--hairline);">
+              <div class="star-row">
+                {% for _ in "12345"|make_list %}
+                  {% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+              </div>
+              <p style="margin: 6px 0 4px;">“{{ rev.quote }}”</p>
+              <small style="color: var(--ash);">{{ rev.service_used|default:"Home Care" }} · {{ rev.created_at|date:"M d, Y" }}</small>
+            </div>
+          {% empty %}
+            <p style="margin: 0; color: var(--stone); font-size: 14px;">
+              You haven't shared a review yet. <a href="{% url 'dashboard:reviews' %}#leave-review" style="text-decoration: underline;">Share your experience</a>.
+            </p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2 class="display-serif" style="font-size: 28px; margin: 0 0 18px;">Request Another Home Visit</h2>
+        <form method="post">
+          {% csrf_token %}
+          <div class="field">
+            <label for="{{ booking_form.name.id_for_label }}">{{ booking_form.name.label }}</label>
+            {{ booking_form.name }}
+            {{ booking_form.name.errors }}
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="{{ booking_form.email.id_for_label }}">{{ booking_form.email.label }}</label>
+              {{ booking_form.email }}
+              {{ booking_form.email.errors }}
+            </div>
+            <div class="field">
+              <label for="{{ booking_form.phone.id_for_label }}">{{ booking_form.phone.label }}</label>
+              {{ booking_form.phone }}
+              {{ booking_form.phone.errors }}
+            </div>
+          </div>
+          <div class="field">
+            <label for="{{ booking_form.location.id_for_label }}">{{ booking_form.location.label }}</label>
+            {{ booking_form.location }}
+            {{ booking_form.location.errors }}
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="{{ booking_form.visit_type.id_for_label }}">{{ booking_form.visit_type.label }}</label>
+              {{ booking_form.visit_type }}
+              {{ booking_form.visit_type.errors }}
+            </div>
+            <div class="field">
+              <label for="{{ booking_form.preferred_date.id_for_label }}">{{ booking_form.preferred_date.label }}</label>
+              {{ booking_form.preferred_date }}
+              {{ booking_form.preferred_date.errors }}
+            </div>
+          </div>
+          <div class="field">
+            <label for="{{ booking_form.notes.id_for_label }}">{{ booking_form.notes.label }}</label>
+            {{ booking_form.notes }}
+            {{ booking_form.notes.errors }}
+          </div>
+          <label class="consent-box">
+            {{ booking_form.agree_to_terms }}
+            <span>{{ booking_form.agree_to_terms.label }}</span>
+          </label>
+          {{ booking_form.agree_to_terms.errors }}
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

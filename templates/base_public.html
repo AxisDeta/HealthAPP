@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ BRAND_NAME }} — {{ BRAND_TAGLINE }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="announcement-bar">
+    {{ BRAND_LOCATION }} · Call or WhatsApp {{ BRAND_PHONE }}
+  </div>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="{% url 'dashboard:home' %}" aria-label="{{ BRAND_NAME }}">
+        <img src="{{ site_media.logo }}" alt="{{ BRAND_NAME }}" style="height: 56px; width: auto; object-fit: contain;">
+      </a>
+
+      <nav class="nav-links" data-nav-links>
+        <a href="{% url 'dashboard:home' %}#services">Services</a>
+        <a href="{% url 'dashboard:reviews' %}">Reviews</a>
+        <a href="{% url 'dashboard:privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'dashboard:terms_of_service' %}">Terms</a>
+        {% if user.is_authenticated %}
+          {% if can_access_workspace %}
+            <a href="{% url 'dashboard:workspace' %}">Caregiver Workspace</a>
+          {% else %}
+            <a href="{% url 'dashboard:client_portal' %}">My Care Portal</a>
+          {% endif %}
+          <a href="{% url 'dashboard:logout' %}">Sign Out</a>
+        {% else %}
+          <a href="{% url 'dashboard:login' %}">Sign In</a>
+          <a href="{% url 'dashboard:register' %}" class="mobile-only-link">Create Account</a>
+        {% endif %}
+        <a href="{% url 'dashboard:home' %}#book-care" class="btn btn-primary btn-sm mobile-only-cta">Book Home Care</a>
+      </nav>
+
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary btn-sm" href="{% if can_access_workspace %}{% url 'dashboard:workspace' %}{% else %}{% url 'dashboard:client_portal' %}{% endif %}">
+            {% if can_access_workspace %}Open Workspace{% else %}Book Home Care{% endif %}
+          </a>
+        {% else %}
+          <a class="btn btn-outline-stone btn-sm" href="{% url 'dashboard:register' %}">Create Account</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'dashboard:home' %}#book-care">Book Home Care</a>
+        {% endif %}
+      </div>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle Menu" data-nav-toggle>
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="flash-stack">
+      {% for message in messages %}
+        <div class="flash {% if message.tags == 'error' %}flash-error{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{% url 'dashboard:home' %}" style="display: inline-block; margin-bottom: 14px;">
+            <img src="{{ site_media.logo }}" alt="{{ BRAND_NAME }}" class="footer-logo">
+          </a>
+          <p style="color: var(--mute); margin: 0 0 18px; max-width: 340px;">
+            {{ BRAND_TAGLINE }}. Professional, compassionate, and trusted home healthcare services in Kenya.
+          </p>
+          <p style="font-size: 14px; color: rgba(255,255,255,0.88); margin: 0;">
+            Call / WhatsApp: <strong>{{ BRAND_PHONE }}</strong><br>
+            Email: <strong>{{ BRAND_EMAIL }}</strong><br>
+            {{ BRAND_LOCATION }}
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Home Care</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'dashboard:home' %}#services">Physiotherapy</a></li>
+            <li><a href="{% url 'dashboard:home' %}#services">Occupational Therapy</a></li>
+            <li><a href="{% url 'dashboard:home' %}#services">Counseling Services</a></li>
+            <li><a href="{% url 'dashboard:home' %}#services">Maternal &amp; Child Health</a></li>
+            <li><a href="{% url 'dashboard:home' %}#services">Nutritional &amp; Family Planning</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Clients &amp; Care Team</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'dashboard:home' %}#book-care">Book a Home Visit</a></li>
+            <li><a href="{% url 'dashboard:reviews' %}">Client Testimonials</a></li>
+            <li><a href="{% url 'dashboard:register' %}">Client Sign Up</a></li>
+            <li><a href="{% url 'dashboard:login' %}">Sign In</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Legal &amp; Compliance</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'dashboard:privacy_policy' %}">Medical Privacy Policy (KE)</a></li>
+            <li><a href="{% url 'dashboard:terms_of_service' %}">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} {{ BRAND_NAME }}. Your Health. Our Priority.</span>
+        <span>Governed by the Laws of Kenya &amp; the Data Protection Act, 2019.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>lucide.createIcons();</script>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

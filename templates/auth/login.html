@@ -1,0 +1,51 @@
+{% extends "base_public.html" %}
+
+{% block title %}Sign In | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow" style="max-width: 480px;">
+    <div class="form-card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Welcome Back</div>
+      <h1 class="display-serif" style="font-size: 38px; margin: 0 0 8px;">Sign In</h1>
+      <p style="color: var(--stone); margin: 0 0 24px; font-size: 15px;">
+        Sign in with your email to access your Care Portal or Caregiver &amp; Admin Workspace.
+      </p>
+
+      <a href="{% url 'dashboard:google_login' %}?action=login" class="btn btn-google" style="width: 100%; text-align: center;">
+        {% include "includes/google_logo.html" %} Sign in with Google
+      </a>
+      <div style="text-align: center; margin: 16px 0; color: var(--stone); font-size: 14px;">or sign in with email</div>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}
+          <div class="flash flash-error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="field">
+          <label for="{{ form.email.id_for_label }}">Email Address</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {% include "includes/password_input.html" with field=form.password %}
+          {{ form.password.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Sign In</button>
+      </form>
+
+      <p style="text-align: center; margin: 20px 0 0; font-size: 14px; color: var(--stone);">
+        New to {{ BRAND_NAME }}? <a href="{% url 'dashboard:register' %}" style="font-weight: 600; text-decoration: underline;">Create an account</a>
+      </p>
+      <p style="text-align: center; margin: 10px 0 0; font-size: 14px; color: var(--stone);">
+        Need to verify your email? <a href="{% url 'dashboard:verify_email_pending' %}" style="font-weight: 600; text-decoration: underline;">Resend the link</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

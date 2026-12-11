@@ -1,0 +1,92 @@
+{% extends "base_public.html" %}
+
+{% block title %}Client Reviews & Testimonials | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="max-width: 720px; margin-bottom: 40px;">
+      <div class="eyebrow" style="margin-bottom: 10px;">Client Testimonials</div>
+      <h1 class="display-serif section-title">Real stories from homes we care for.</h1>
+      <p class="lead-serif" style="margin-top: 14px;">
+        Average rating <strong>{{ avg_rating }} / 5.0</strong> across {{ review_count }} verified client and family testimonials.
+      </p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 56px;">
+      {% for item in testimonials %}
+        <article class="feature-card">
+          <div class="star-row">
+            {% for _ in "12345"|make_list %}
+              {% if forloop.counter <= item.rating %}★{% else %}☆{% endif %}
+            {% endfor %}
+          </div>
+          <p class="lead-serif" style="font-size: 18px; color: var(--ink); margin: 0;">
+            “{{ item.quote }}”
+          </p>
+          <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hairline);">
+            <div style="font-weight: 600; font-size: 15px;">{{ item.author_name }}</div>
+            <div style="font-size: 13px; color: var(--ash);">
+              {{ item.author_role|default:"Homecare Client" }}
+              {% if item.service_used %} · {{ item.service_used }}{% endif %}
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="feature-card">
+          <p style="margin: 0;">No reviews have been published yet. Share the first story below.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div id="leave-review" class="container-narrow" style="padding: 0;">
+      <div class="form-card">
+        <div class="eyebrow" style="margin-bottom: 8px;">Share Your Experience</div>
+        <h2 class="display-serif" style="font-size: 32px; margin: 0 0 18px;">Leave a Review or Testimonial</h2>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="field">
+              <label for="{{ form.author_name.id_for_label }}">Your Name</label>
+              {{ form.author_name }}
+              {{ form.author_name.errors }}
+            </div>
+            <div class="field">
+              <label for="{{ form.author_role.id_for_label }}">Relationship / Location (e.g. Family Caregiver · Eldoret)</label>
+              {{ form.author_role }}
+              {{ form.author_role.errors }}
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="{{ form.service_used.id_for_label }}">Service Received</label>
+              {{ form.service_used }}
+              {{ form.service_used.errors }}
+            </div>
+            <div class="field">
+              <label for="{{ form.rating.id_for_label }}">Rating</label>
+              {{ form.rating }}
+              {{ form.rating.errors }}
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="{{ form.quote.id_for_label }}">Your Testimonial</label>
+            {{ form.quote }}
+            {{ form.quote.errors }}
+          </div>
+
+          <label class="consent-box">
+            {{ form.consent_to_publish }}
+            <span>{{ form.consent_to_publish.label }}</span>
+          </label>
+          {{ form.consent_to_publish.errors }}
+
+          <button type="submit" class="btn btn-primary">Publish Testimonial</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

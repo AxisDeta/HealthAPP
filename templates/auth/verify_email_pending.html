@@ -1,0 +1,36 @@
+{% extends "base_public.html" %}
+
+{% block title %}Verify Your Email | {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow" style="max-width: 480px;">
+    <div class="form-card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Email Verification</div>
+      <h1 class="display-serif" style="font-size: 36px; margin: 0 0 12px;">Check your inbox</h1>
+      <p style="color: var(--stone); margin: 0 0 20px;">
+        Follow the verification link we sent to activate your account. If it isn’t in your inbox, check your spam folder or request another link.
+      </p>
+      <form method="post" action="{% url 'dashboard:resend_email_verification' %}">
+        {% csrf_token %}
+        <div class="field">
+          <label for="verification-email">Email address</label>
+          <input
+            id="verification-email"
+            class="form-control"
+            type="email"
+            name="email"
+            value="{{ email }}"
+            autocomplete="email"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Resend verification link</button>
+      </form>
+      <p style="text-align: center; margin: 20px 0 0; font-size: 14px; color: var(--stone);">
+        <a href="{% url 'dashboard:login' %}" style="font-weight: 600; text-decoration: underline;">Return to sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

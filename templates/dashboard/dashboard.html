@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Workspace Overview{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block page_heading %}Caregiver &amp; Admin Overview{% endblock %}
+
+{% block content %}
+<div class="grid-4" style="margin-bottom: 28px;">
+  {% for stat in stats %}
+    <div class="feature-card">
+      <div class="eyebrow">{{ stat.label }}</div>
+      <div class="display-serif" style="font-size: 42px; color: var(--ink);">{{ stat.value }}</div>
+      <div style="font-size: 13px; color: var(--ash);">{{ stat.note }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid-2" style="align-items: start;">
+  <div class="data-table-wrap">
+    <div style="padding: 18px 20px; border-bottom: 1px solid var(--hairline); display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="display-serif" style="font-size: 24px; margin: 0;">Recent Home Care Requests</h2>
+      <a href="{% url 'dashboard:appointments' %}" style="font-size: 13px; font-weight: 600;">View all &rarr;</a>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Service</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in appointments %}
+          <tr>
+            <td>
+              <strong>{{ item.patient.name }}</strong>
+              <div style="font-size: 12px; color: var(--ash);">{{ item.patient.phone|default:item.patient.email }}</div>
+            </td>
+            <td>{{ item.visit_type }}</td>
+            <td>{{ item.starts_at|date:"M d, H:i" }}</td>
+            <td>
+              <form method="post" action="{% url 'dashboard:update_appointment_status' item.pk %}" style="display:flex; gap:6px; align-items:center;">
+                {% csrf_token %}
+                <select name="status" onchange="this.form.submit()" style="padding:6px 10px; border-radius:9999px; border:1px solid var(--hairline); background:var(--canvas); font-size:12px; font-weight:600;">
+                  <option value="Pending" {% if item.status == "Pending" %}selected{% endif %}>Pending</option>
+                  <option value="Confirmed" {% if item.status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+                  <option value="Completed" {% if item.status == "Completed" %}selected{% endif %}>Completed</option>
+                  <option value="Cancelled" {% if item.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" style="color: var(--ash);">No home care requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature-card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="display-serif" style="font-size: 24px; margin: 0;">Latest Testimonials</h2>
+      <a href="{% url 'dashboard:manage_reviews' %}" style="font-size: 13px; font-weight: 600;">Manage &rarr;</a>
+    </div>
+    {% for rev in recent_reviews %}
+      <div style="padding-top: 12px; border-top: 1px solid var(--hairline);">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>{{ rev.author_name }}</strong>
+          <span class="pill-status {% if rev.is_published %}pill-confirmed{% else %}pill-pending{% endif %}">
+            {% if rev.is_published %}Published{% else %}Hidden{% endif %}
+          </span>
+        </div>
+        <p style="margin: 6px 0; font-size: 14px; color: var(--stone);">“{{ rev.quote|truncatechars:140 }}”</p>
+      </div>
+    {% empty %}
+      <p style="color: var(--ash); margin: 0;">No testimonials yet. Add one from the Reviews Manager.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
