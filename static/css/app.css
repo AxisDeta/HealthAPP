@@ -934,8 +934,35 @@ img {
   padding: 28px 20px;
   display: flex;
   flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sidebar-toggle {
+  display: none;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-full);
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--stone);
+}
+
+.sidebar-drawer {
+  display: flex;
+  flex-direction: column;
   justify-content: space-between;
   gap: 24px;
+  flex: 1;
 }
 
 .sidebar-nav {
@@ -1047,6 +1074,18 @@ img {
   .sidebar {
     border-right: none;
     border-bottom: 1px solid var(--hairline);
+    padding: 14px 20px;
+    gap: 0;
+  }
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+  .sidebar-drawer {
+    display: none;
+    padding-top: 14px;
+  }
+  .sidebar-drawer.open {
+    display: flex;
   }
 }
 

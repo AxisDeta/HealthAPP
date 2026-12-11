@@ -11,11 +11,16 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <div>
+      <div class="sidebar-header">
         <a class="wordmark" href="{% url 'dashboard:home' %}" aria-label="{{ BRAND_NAME }}">
-          <img src="{{ site_media.logo }}" alt="{{ BRAND_NAME }}" style="height: 52px; width: auto; object-fit: contain;">
+          <img src="{{ site_media.logo }}" alt="{{ BRAND_NAME }}" style="height: 46px; width: auto; object-fit: contain;">
         </a>
+        <button class="sidebar-toggle" type="button" aria-label="Toggle workspace menu" aria-expanded="false" data-workspace-toggle>
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
 
+      <div class="sidebar-drawer" data-workspace-drawer>
         <nav class="sidebar-nav">
           <a class="sidebar-link {% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:workspace' %}">
             <i data-lucide="layout-dashboard" style="width:18px;"></i>
@@ -38,15 +43,15 @@
             <span>Public Site</span>
           </a>
         </nav>
-      </div>
 
-      <div style="border-top: 1px solid var(--hairline); padding-top: 16px;">
-        <div class="eyebrow" style="margin-bottom: 6px;">
-          {% if is_super_admin %}Super Admin{% else %}Caregiver / Nurse{% endif %}
+        <div class="sidebar-foot" style="border-top: 1px solid var(--hairline); padding-top: 16px;">
+          <div class="eyebrow" style="margin-bottom: 6px;">
+            {% if is_super_admin %}Super Admin{% else %}Caregiver / Nurse{% endif %}
+          </div>
+          <div style="font-size: 14px; font-weight: 600;">{{ request.user.get_full_name|default:request.user.email }}</div>
+          <div style="font-size: 12px; color: var(--ash); margin-bottom: 12px;">{{ request.user.email }}</div>
+          <a class="btn btn-outline-stone btn-sm" style="width: 100%;" href="{% url 'dashboard:logout' %}">Sign Out</a>
         </div>
-        <div style="font-size: 14px; font-weight: 600;">{{ request.user.get_full_name|default:request.user.email }}</div>
-        <div style="font-size: 12px; color: var(--ash); margin-bottom: 12px;">{{ request.user.email }}</div>
-        <a class="btn btn-outline-stone btn-sm" style="width: 100%;" href="{% url 'dashboard:logout' %}">Sign Out</a>
       </div>
     </aside>
 

@@ -14,6 +14,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const wsToggle = document.querySelector("[data-workspace-toggle]");
+  const wsDrawer = document.querySelector("[data-workspace-drawer]");
+  if (wsToggle && wsDrawer) {
+    wsToggle.addEventListener("click", () => {
+      const isOpen = wsDrawer.classList.toggle("open");
+      wsToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
   // Oura Silver-Stage Pill-Tab Division Switcher
   const tabButtons = document.querySelectorAll("[data-division-tab]");
   const tabPanels = document.querySelectorAll("[data-division-panel]");
