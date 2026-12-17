@@ -185,3 +185,38 @@ class SocialLink(models.Model):
 
     def __str__(self):
         return f"{self.get_platform_display()} ({self.url})"
+
+
+class CaregiverAccess(models.Model):
+    """Admin-managed list of Healthcare Providers & Super Admins by email (extends .env)."""
+
+    ROLE_CHOICES = [
+        ("caregiver", "Caregiver / Healthcare Provider"),
+        ("admin", "Super Admin"),
+    ]
+
+    email = models.EmailField(unique=True)
+    full_name = models.CharField(max_length=120, blank=True)
+    specialty = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text="e.g. Registered Nurse, Physiotherapist, Nutritionist",
+    )
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="caregiver")
+    is_active = models.BooleanField(default=True)
+    notes = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["role", "email"]
+        verbose_name = "Healthcare Provider / Admin"
+        verbose_name_plural = "Healthcare Providers & Admins"
+
+    def save(self, *args, **kwargs):
+        self.email = (self.email or "").strip().lower()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        label = self.full_name or self.email
+        return f"{label} ({self.get_role_display()})"

@@ -425,6 +425,7 @@ class ChiaHomecareFlowTests(TestCase):
     def test_footer_renders_social_links_whatsapp_call_and_contact_form(self):
         from .models import SocialLink
 
+        SocialLink.objects.all().delete()
         SocialLink.objects.create(
             platform="facebook",
             url="https://facebook.com/chiahomecare",
@@ -480,3 +481,70 @@ class ChiaHomecareFlowTests(TestCase):
             "jane@example.com",
             "Interested in physiotherapy home visits.",
         )
+
+    def test_admin_caregiver_access_grants_workspace_without_env(self):
+        from .models import CaregiverAccess
+
+        CaregiverAccess.objects.create(
+            email="nurse.db@example.com",
+            full_name="Nurse Faith",
+            specialty="Registered Nurse",
+            role="caregiver",
+            is_active=True,
+        )
+        nurse = User.objects.create_user(
+            username="nurse-db",
+            email="nurse.db@example.com",
+            password="StrongPass123!",
+            first_name="Faith",
+        )
+        self.client.force_login(nurse)
+        ws_resp = self.client.get(reverse("dashboard:workspace"))
+        self.assertEqual(ws_resp.status_code, 200)
+        nurse.refresh_from_db()
+        self.assertTrue(nurse.is_staff)
+        self.assertFalse(nurse.is_superuser)
+
+    def test_super_admin_sitemedia_changelist_shows_all_slots_and_previews(self):
+        from .models import SiteMedia
+
+        admin_user = User.objects.create_superuser(
+            username="superadmin",
+            email="superadmin@example.com",
+            password="StrongPass123!",
+        )
+        self.client.force_login(admin_user)
+        resp = self.client.get("/admin/dashboard/sitemedia/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(SiteMedia.objects.count(), 5)
+        self.assertContains(resp, "hero-homecare.jpg")
+        self.assertContains(resp, "Maternal Care Division")
+
+    def test_django_admin_link_visible_only_to_super_admin(self):
+        from .models import CaregiverAccess
+
+        CaregiverAccess.objects.create(
+            email="caregiver.only@example.com",
+            full_name="Caregiver Only",
+            role="caregiver",
+            is_active=True,
+        )
+        caregiver = User.objects.create_user(
+            username="caregiver-only",
+            email="caregiver.only@example.com",
+            password="StrongPass123!",
+        )
+        self.client.force_login(caregiver)
+        cg_resp = self.client.get(reverse("dashboard:workspace"))
+        self.assertEqual(cg_resp.status_code, 200)
+        self.assertNotContains(cg_resp, "/admin/")
+
+        admin_user = User.objects.create_superuser(
+            username="super-ws",
+            email="super.ws@example.com",
+            password="StrongPass123!",
+        )
+        self.client.force_login(admin_user)
+        ad_resp = self.client.get(reverse("dashboard:workspace"))
+        self.assertEqual(ad_resp.status_code, 200)
+        self.assertContains(ad_resp, "/admin/")

@@ -3,6 +3,7 @@ from functools import wraps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import OperationalError, ProgrammingError
 from django.shortcuts import redirect
 
 
@@ -12,44 +13,67 @@ def _normalized_email(user) -> str:
     return (getattr(user, "email", "") or "").strip().lower()
 
 
+def _db_access_emails(role: str) -> set[str]:
+    from .models import CaregiverAccess
+
+    try:
+        return {
+            e.strip().lower()
+            for e in CaregiverAccess.objects.filter(role=role, is_active=True).values_list(
+                "email", flat=True
+            )
+            if e
+        }
+    except (OperationalError, ProgrammingError):
+        return set()
+
+
+def _all_admin_emails() -> set[str]:
+    env_admins = {
+        e.strip().lower() for e in getattr(settings, "ADMIN_EMAILS", []) if e.strip()
+    }
+    return env_admins | _db_access_emails("admin")
+
+
+def _all_caregiver_emails() -> set[str]:
+    env_caregivers = {
+        e.strip().lower()
+        for e in getattr(settings, "CAREGIVER_EMAILS", [])
+        if e.strip()
+    }
+    return env_caregivers | _db_access_emails("caregiver")
+
+
 def is_env_admin(user) -> bool:
-    """Super Admin access controlled by ADMIN_EMAILS in .env (or Django superuser)."""
+    """Super Admin access controlled by ADMIN_EMAILS in .env or CaregiverAccess in Django Admin."""
     if not user or not getattr(user, "is_authenticated", False):
         return False
     email = _normalized_email(user)
-    admin_emails = [e.strip().lower() for e in getattr(settings, "ADMIN_EMAILS", [])]
-    return bool(user.is_superuser or (email and email in admin_emails))
+    return bool(user.is_superuser or (email and email in _all_admin_emails()))
 
 
 def is_env_caregiver(user) -> bool:
-    """Caregiver / Nurse workspace access controlled by CAREGIVER_EMAILS in .env."""
+    """Caregiver / Nurse workspace access controlled by CAREGIVER_EMAILS in .env or Django Admin."""
     if not user or not getattr(user, "is_authenticated", False):
         return False
     email = _normalized_email(user)
-    caregiver_emails = [
-        e.strip().lower() for e in getattr(settings, "CAREGIVER_EMAILS", [])
-    ]
-    return bool(email and email in caregiver_emails)
+    return bool(email and email in _all_caregiver_emails())
 
 
 def is_workspace_user(user) -> bool:
-    """True for Super Admins and Caregivers/Nurses configured in .env."""
+    """True for Super Admins and Caregivers/Nurses configured in .env or Django Admin."""
     return is_env_admin(user) or is_env_caregiver(user)
 
 
 def sync_env_access(user) -> None:
     """
-    Mirror EduAI's promote_if_admin_email pattern:
-    Everyone registers through the same single-party sign-up, and .env emails
-    determine Super Admin (ADMIN_EMAILS) and Caregiver (CAREGIVER_EMAILS) access.
+    Synchronize is_superuser / is_staff flags from .env and Django Admin CaregiverAccess.
     """
     if not user or not getattr(user, "email", ""):
         return
     email = user.email.strip().lower()
-    admin_emails = [e.strip().lower() for e in getattr(settings, "ADMIN_EMAILS", [])]
-    caregiver_emails = [
-        e.strip().lower() for e in getattr(settings, "CAREGIVER_EMAILS", [])
-    ]
+    admin_emails = _all_admin_emails()
+    caregiver_emails = _all_caregiver_emails()
 
     changed = False
     if email in admin_emails:
@@ -69,7 +93,7 @@ def sync_env_access(user) -> None:
 
 
 def workspace_required(view_func):
-    """Restrict Caregiver/Admin workspace views to .env-authorized emails."""
+    """Restrict Caregiver/Admin workspace views to .env or Admin-authorized emails."""
 
     @login_required
     @wraps(view_func)

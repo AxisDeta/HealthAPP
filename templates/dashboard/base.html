@@ -42,6 +42,12 @@
             <i data-lucide="globe" style="width:18px;"></i>
             <span>Public Site</span>
           </a>
+          {% if is_super_admin %}
+            <a class="sidebar-link" href="{% url 'admin:index' %}">
+              <i data-lucide="shield-check" style="width:18px;"></i>
+              <span>Django Admin</span>
+            </a>
+          {% endif %}
         </nav>
 
         <div class="sidebar-foot" style="border-top: 1px solid var(--hairline); padding-top: 16px;">
