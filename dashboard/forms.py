@@ -220,3 +220,25 @@ class AppointmentStatusForm(forms.ModelForm):
         widgets = {
             "status": forms.Select(choices=APPOINTMENT_STATUS_CHOICES),
         }
+
+
+class ContactForm(forms.Form):
+    name = forms.CharField(
+        max_length=100,
+        widget=forms.TextInput(attrs={"placeholder": "Your full name"}),
+    )
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={"placeholder": "you@example.com"}),
+    )
+    message = forms.CharField(
+        widget=forms.Textarea(
+            attrs={"rows": 3, "placeholder": "How can our care team help?"}
+        ),
+    )
+    consent = forms.BooleanField(
+        required=True,
+        label="I consent to being contacted about my inquiry.",
+        error_messages={
+            "required": "Please consent to being contacted about your inquiry."
+        },
+    )

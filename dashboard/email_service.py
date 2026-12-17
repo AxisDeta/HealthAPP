@@ -52,38 +52,27 @@ def _resend_error_details(error):
     return ": ".join(parts) or _sanitize_resend_detail(body) or "provider supplied no readable error details"
 
 
-def send_verification_email(user, verification_url):
+def _send_resend_email(*, to_email, subject, text_body, html_body, reply_to=None, context_label="email"):
     api_key = getattr(settings, "RESEND_API_KEY", "").strip()
     from_email = getattr(settings, "FROM_EMAIL", "").strip()
     if not api_key or not from_email:
         logger.error(
-            "Email verification was not sent: Resend API key or sender is not configured."
+            "Email (%s) was not sent: Resend API key or sender is not configured.",
+            context_label,
         )
         return False
 
-    name = user.first_name or "there"
-    subject = f"Verify your {settings.BRAND_NAME} email address"
-    text_body = (
-        f"Hello {name},\n\n"
-        f"Verify your email address to activate your {settings.BRAND_NAME} account:\n\n"
-        f"{verification_url}\n\n"
-        "If you did not create this account, you can ignore this email."
-    )
-    html_body = (
-        f"<p>Hello {escape(name)},</p>"
-        f"<p>Verify your email address to activate your {escape(settings.BRAND_NAME)} account.</p>"
-        f'<p><a href="{escape(verification_url, quote=True)}">Verify email address</a></p>'
-        "<p>If you did not create this account, you can ignore this email.</p>"
-    )
-    payload = json.dumps(
-        {
-            "from": from_email,
-            "to": [user.email],
-            "subject": subject,
-            "text": text_body,
-            "html": html_body,
-        }
-    ).encode("utf-8")
+    body_dict = {
+        "from": from_email,
+        "to": [to_email],
+        "subject": subject,
+        "text": text_body,
+        "html": html_body,
+    }
+    if reply_to:
+        body_dict["reply_to"] = reply_to
+
+    payload = json.dumps(body_dict).encode("utf-8")
     request = Request(
         RESEND_API_URL,
         data=payload,
@@ -100,8 +89,9 @@ def send_verification_email(user, verification_url):
         with urlopen(request, timeout=15) as response:
             if response.status not in {200, 201}:
                 logger.error(
-                    "Resend returned HTTP %s while sending an email verification link.",
+                    "Resend returned HTTP %s while sending %s.",
                     response.status,
+                    context_label,
                 )
                 return False
     except HTTPError as exc:
@@ -112,7 +102,8 @@ def send_verification_email(user, verification_url):
             or "unavailable"
         )
         logger.error(
-            "Resend rejected an email verification request with HTTP %s (%s; request id: %s).",
+            "Resend rejected %s request with HTTP %s (%s; request id: %s).",
+            context_label,
             exc.code,
             _resend_error_details(exc),
             request_id,
@@ -120,9 +111,59 @@ def send_verification_email(user, verification_url):
         return False
     except (URLError, TimeoutError) as exc:
         logger.error(
-            "Could not reach Resend to send an email verification link: %s.",
+            "Could not reach Resend to send %s: %s.",
+            context_label,
             type(exc).__name__,
         )
         return False
 
     return True
+
+
+def send_verification_email(user, verification_url):
+    name = user.first_name or "there"
+    subject = f"Verify your {settings.BRAND_NAME} email address"
+    text_body = (
+        f"Hello {name},\n\n"
+        f"Verify your email address to activate your {settings.BRAND_NAME} account:\n\n"
+        f"{verification_url}\n\n"
+        "If you did not create this account, you can ignore this email."
+    )
+    html_body = (
+        f"<p>Hello {escape(name)},</p>"
+        f"<p>Verify your email address to activate your {escape(settings.BRAND_NAME)} account.</p>"
+        f'<p><a href="{escape(verification_url, quote=True)}">Verify email address</a></p>'
+        "<p>If you did not create this account, you can ignore this email.</p>"
+    )
+    return _send_resend_email(
+        to_email=user.email,
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+        context_label="an email verification link",
+    )
+
+
+def send_contact_email(name, visitor_email, message):
+    recipient = (
+        getattr(settings, "CONTACT_RECIPIENT_EMAIL", "") or settings.BRAND_EMAIL
+    ).strip()
+    subject = f"{settings.BRAND_NAME} Contact Form: {name}"
+    text_body = (
+        f"Name: {name}\n"
+        f"Email: {visitor_email}\n\n"
+        f"Message:\n{message}"
+    )
+    html_body = (
+        f"<p><strong>Name:</strong> {escape(name)}</p>"
+        f"<p><strong>Email:</strong> {escape(visitor_email)}</p>"
+        f"<p><strong>Message:</strong><br>{escape(message).replace(chr(10), '<br>')}</p>"
+    )
+    return _send_resend_email(
+        to_email=recipient,
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+        reply_to=visitor_email,
+        context_label="a contact inquiry",
+    )

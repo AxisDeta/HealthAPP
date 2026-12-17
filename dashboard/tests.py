@@ -421,3 +421,62 @@ class ChiaHomecareFlowTests(TestCase):
                 {"code": "test-code", "state": "forged-state"},
             )
             self.assertRedirects(response, reverse("dashboard:login"))
+
+    def test_footer_renders_social_links_whatsapp_call_and_contact_form(self):
+        from .models import SocialLink
+
+        SocialLink.objects.create(
+            platform="facebook",
+            url="https://facebook.com/chiahomecare",
+            is_active=True,
+            display_order=1,
+        )
+        SocialLink.objects.create(
+            platform="tiktok",
+            url="https://tiktok.com/@chiahomecare",
+            is_active=True,
+            display_order=2,
+        )
+        SocialLink.objects.create(
+            platform="instagram",
+            url="https://instagram.com/hidden",
+            is_active=False,
+            display_order=3,
+        )
+
+        response = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "https://facebook.com/chiahomecare")
+        self.assertContains(response, "#1877F2")
+        self.assertContains(response, "https://tiktok.com/@chiahomecare")
+        self.assertContains(response, "#25F4EE")
+        self.assertNotContains(response, "https://instagram.com/hidden")
+        self.assertContains(response, "tel:+254706023435")
+        self.assertContains(response, "https://wa.me/254706023435")
+        self.assertContains(response, reverse("dashboard:contact"))
+
+    def test_contact_form_ajax_sends_email_via_resend(self):
+        with patch("dashboard.views.send_contact_email", return_value=True) as mock_send:
+            response = self.client.post(
+                reverse("dashboard:contact"),
+                {
+                    "name": "Jane Doe",
+                    "email": "jane@example.com",
+                    "message": "Interested in physiotherapy home visits.",
+                    "consent": True,
+                },
+                HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertJSONEqual(
+            response.content,
+            {
+                "success": True,
+                "message": "Your message has been sent. Our care team will follow up by email.",
+            },
+        )
+        mock_send.assert_called_once_with(
+            "Jane Doe",
+            "jane@example.com",
+            "Interested in physiotherapy home visits.",
+        )

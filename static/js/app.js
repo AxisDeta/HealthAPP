@@ -38,4 +38,40 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+
+  // Footer Email Contact Form (AJAX like EduAI contact_page)
+  const footerForm = document.querySelector("[data-footer-contact-form]");
+  const footerStatus = document.querySelector("[data-footer-contact-status]");
+  if (footerForm && footerStatus) {
+    footerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = footerForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      footerStatus.hidden = true;
+      try {
+        const resp = await fetch(footerForm.action, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            Accept: "application/json",
+          },
+          body: new FormData(footerForm),
+        });
+        const data = await resp.json();
+        footerStatus.hidden = false;
+        if (resp.ok && data.success) {
+          footerStatus.className = "footer-form-status is-success";
+          footerStatus.textContent = data.message || "Message sent.";
+          footerForm.reset();
+        } else {
+          footerStatus.className = "footer-form-status is-error";
+          footerStatus.textContent = data.error || "Could not send message.";
+        }
+      } catch {
+        footerForm.submit();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
 });

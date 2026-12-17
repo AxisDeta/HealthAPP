@@ -157,3 +157,31 @@ class SiteMedia(models.Model):
 
     def __str__(self):
         return self.get_slot_display()
+
+
+class SocialLink(models.Model):
+    """Admin-editable social media links rendered in the footer with original colored SVG icons."""
+
+    PLATFORM_CHOICES = [
+        ("facebook", "Facebook"),
+        ("instagram", "Instagram"),
+        ("x", "X (Twitter)"),
+        ("tiktok", "TikTok"),
+        ("youtube", "YouTube"),
+        ("linkedin", "LinkedIn"),
+        ("threads", "Threads"),
+    ]
+
+    platform = models.CharField(max_length=24, choices=PLATFORM_CHOICES)
+    url = models.URLField(max_length=300, help_text="Full profile URL, e.g. https://instagram.com/chiahomecare")
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]
+        verbose_name = "Social Media Link"
+        verbose_name_plural = "Social Media Links"
+
+    def __str__(self):
+        return f"{self.get_platform_display()} ({self.url})"

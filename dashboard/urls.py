@@ -8,6 +8,7 @@ urlpatterns = [
     # Public Marketing & Acquisition
     path("", views.home, name="home"),
     path("reviews/", views.reviews, name="reviews"),
+    path("contact/", views.contact_view, name="contact"),
     path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
     path("terms-of-service/", views.terms_of_service, name="terms_of_service"),
     # Single-party Auth + .env Email Access Control

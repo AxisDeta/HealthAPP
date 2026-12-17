@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Appointment, LegalConsentLog, Patient, SiteMedia, Testimonial
+from .models import (
+    Appointment,
+    LegalConsentLog,
+    Patient,
+    SiteMedia,
+    SocialLink,
+    Testimonial,
+)
 
 
 @admin.register(Patient)
@@ -42,3 +49,11 @@ class LegalConsentLogAdmin(admin.ModelAdmin):
 class SiteMediaAdmin(admin.ModelAdmin):
     list_display = ("slot", "title", "updated_at")
     search_fields = ("slot", "title")
+
+
+@admin.register(SocialLink)
+class SocialLinkAdmin(admin.ModelAdmin):
+    list_display = ("platform", "url", "is_active", "display_order", "updated_at")
+    list_editable = ("is_active", "display_order")
+    list_filter = ("platform", "is_active")
+    search_fields = ("platform", "url")

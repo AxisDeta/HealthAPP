@@ -885,6 +885,121 @@ img {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.footer-grid-contact {
+  grid-template-columns: 1.25fr 0.9fr 1.25fr;
+  align-items: start;
+}
+
+.footer-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-whatsapp {
+  background-color: #25D366;
+  color: #ffffff;
+}
+
+.btn-whatsapp:hover {
+  color: #ffffff;
+  opacity: 0.92;
+}
+
+.footer-social-wrap {
+  margin-top: 22px;
+}
+
+.footer-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.08);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.footer-social-link:hover {
+  transform: translateY(-2px);
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.footer-contact-panel {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+}
+
+.footer-contact-form {
+  display: grid;
+  gap: 10px;
+}
+
+.footer-contact-form input[type="text"],
+.footer-contact-form input[type="email"],
+.footer-contact-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.footer-contact-form input::placeholder,
+.footer-contact-form textarea::placeholder {
+  color: var(--mute);
+}
+
+.footer-contact-form input:focus,
+.footer-contact-form textarea:focus {
+  outline: none;
+  border-color: var(--gold-pale);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.footer-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.footer-consent input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: #25D366;
+}
+
+.footer-form-status {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.footer-form-status.is-success {
+  background-color: rgba(37, 211, 102, 0.16);
+  color: #b8f5cd;
+}
+
+.footer-form-status.is-error {
+  background-color: rgba(227, 58, 34, 0.18);
+  color: #ffd0c7;
+}
+
 .footer-heading {
   font-size: 12px;
   font-weight: 700;

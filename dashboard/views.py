@@ -28,11 +28,12 @@ from .forms import (
     AppointmentStatusForm,
     ClientRegistrationForm,
     ClientTestimonialForm,
+    ContactForm,
     EmailLoginForm,
     GoogleClientRegistrationForm,
     HomeCareRequestForm,
 )
-from .email_service import send_verification_email
+from .email_service import send_contact_email, send_verification_email
 from .models import (
     Appointment,
     EmailVerification,
@@ -534,6 +535,55 @@ def privacy_policy(request):
 
 def terms_of_service(request):
     return render(request, "legal/terms_of_service.html")
+
+
+def contact_view(request):
+    """Public contact form (mirrors EduAI's contact_page with AJAX + email delivery)."""
+    from django.http import JsonResponse
+
+    is_ajax = (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        or "application/json" in request.headers.get("Accept", "")
+    )
+    if request.method == "POST":
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            name = form.cleaned_data["name"].strip()
+            email = form.cleaned_data["email"].strip()
+            message = form.cleaned_data["message"].strip()
+            sent = send_contact_email(name, email, message)
+            if sent:
+                _log_consent(request, email, "booking", user=request.user)
+                msg = "Your message has been sent. Our care team will follow up by email."
+                if is_ajax:
+                    return JsonResponse({"success": True, "message": msg})
+                messages.success(request, msg)
+                next_url = request.POST.get("next", "")
+                if next_url and next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect("dashboard:contact")
+            err = "We could not send your message right now. Please call or chat on WhatsApp instead."
+            if is_ajax:
+                return JsonResponse({"success": False, "error": err}, status=500)
+            messages.error(request, err)
+        elif is_ajax:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Please fill in all fields and accept the contact consent.",
+                },
+                status=400,
+            )
+    else:
+        initial = {}
+        if request.user.is_authenticated:
+            initial = {
+                "name": request.user.get_full_name() or "",
+                "email": request.user.email,
+            }
+        form = ContactForm(initial=initial)
+
+    return render(request, "public/contact.html", {"form": form})
 
 
 # ─── Single-Party Auth + .env Email Access Control ────────────────────────────
