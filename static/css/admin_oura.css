@@ -1,4 +1,17 @@
-:root {
+:root,
+html[data-theme="light"] {
+  --chia-bg: #f7f1e8;
+  --chia-surface: #ffffff;
+  --chia-breadcrumbs-bg: #efe7da;
+  --chia-ink: #1c1b1a;
+  --chia-stone: #4a4741;
+  --chia-muted: #838280;
+  --chia-hairline: #e1dcd3;
+  --chia-border: #d8d1c5;
+  --chia-input-bg: #faf7f2;
+  --chia-selected: #f3ece0;
+  --chia-shadow: 0 6px 20px rgba(28, 27, 26, 0.04);
+
   --primary: #224228;
   --secondary: #4a4741;
   --accent: #ddbe78;
@@ -22,7 +35,7 @@
 
   --hairline-color: #e1dcd3;
   --border-color: #d8d1c5;
-  --darkened-bg: #f7f1e8;
+  --darkened-bg: #efe7da;
   --selected-bg: #ebe3d5;
   --selected-row: #f3ece0;
 
@@ -42,10 +55,99 @@
   --font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+html[data-theme="dark"] {
+  --chia-bg: #141416;
+  --chia-surface: #1c1c1f;
+  --chia-breadcrumbs-bg: #19191c;
+  --chia-ink: #f7f1e8;
+  --chia-stone: #cfc9be;
+  --chia-muted: #a8a5a0;
+  --chia-hairline: #2e2d2a;
+  --chia-border: #3a3834;
+  --chia-input-bg: #242428;
+  --chia-selected: #252b26;
+  --chia-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --primary: #224228;
+  --secondary: #34322e;
+  --accent: #ddbe78;
+  --primary-fg: #f7f1e8;
+
+  --body-fg: #f7f1e8;
+  --body-bg: #141416;
+  --body-quiet-color: #a8a5a0;
+  --body-loud-color: #ffffff;
+
+  --header-color: #f7f1e8;
+  --header-bg: #1b3420;
+  --header-link-color: #f7f1e8;
+  --breadcrumbs-fg: #cfc9be;
+  --breadcrumbs-link-fg: #f7f1e8;
+  --breadcrumbs-bg: #19191c;
+
+  --link-fg: #6ea8fe;
+  --link-hover-color: #9ec5fe;
+  --link-selected-fg: #ddbe78;
+
+  --hairline-color: #2e2d2a;
+  --border-color: #3a3834;
+  --darkened-bg: #19191c;
+  --selected-bg: #252b26;
+  --selected-row: #222823;
+
+  --button-fg: #f7f1e8;
+  --button-bg: #3b3934;
+  --button-hover-bg: #4d4a44;
+  --default-button-bg: #2a72de;
+  --default-button-hover-bg: #3d83eb;
+  --close-button-bg: #52504b;
+  --delete-button-bg: #c9341e;
+  --delete-button-hover-bg: #e33a22;
+
+  --object-tools-fg: #f7f1e8;
+  --object-tools-bg: #3b3934;
+  --object-tools-hover-bg: #224228;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --chia-bg: #141416;
+    --chia-surface: #1c1c1f;
+    --chia-breadcrumbs-bg: #19191c;
+    --chia-ink: #f7f1e8;
+    --chia-stone: #cfc9be;
+    --chia-muted: #a8a5a0;
+    --chia-hairline: #2e2d2a;
+    --chia-border: #3a3834;
+    --chia-input-bg: #242428;
+    --chia-selected: #252b26;
+    --chia-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+    --body-fg: #f7f1e8;
+    --body-bg: #141416;
+    --body-quiet-color: #a8a5a0;
+    --body-loud-color: #ffffff;
+    --header-bg: #1b3420;
+    --breadcrumbs-fg: #cfc9be;
+    --breadcrumbs-link-fg: #f7f1e8;
+    --breadcrumbs-bg: #19191c;
+    --link-fg: #6ea8fe;
+    --link-hover-color: #9ec5fe;
+    --link-selected-fg: #ddbe78;
+    --hairline-color: #2e2d2a;
+    --border-color: #3a3834;
+    --darkened-bg: #19191c;
+    --selected-bg: #252b26;
+    --selected-row: #222823;
+    --button-bg: #3b3934;
+    --button-hover-bg: #4d4a44;
+  }
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #f7f1e8;
-  color: #1c1b1a;
+  background-color: var(--chia-bg);
+  color: var(--chia-ink);
 }
 
 h1, h2, .module caption, #content-main h1 {
@@ -56,8 +158,8 @@ h1, h2, .module caption, #content-main h1 {
 
 /* Header & Branding */
 #header {
-  background: #224228;
-  color: #f7f1e8;
+  background: var(--header-bg);
+  color: var(--header-color);
   padding: 14px 28px;
   border-bottom: 1px solid rgba(221, 190, 120, 0.25);
 }
@@ -98,9 +200,9 @@ h1, h2, .module caption, #content-main h1 {
 }
 
 div.breadcrumbs {
-  background: #efe7da;
-  color: #4a4741;
-  border-bottom: 1px solid #e1dcd3;
+  background: var(--chia-breadcrumbs-bg);
+  color: var(--breadcrumbs-fg);
+  border-bottom: 1px solid var(--chia-hairline);
   padding: 10px 28px;
   font-size: 13px;
 }
@@ -110,11 +212,11 @@ div.breadcrumbs {
 #changelist-filter,
 .inline-group,
 .submit-row {
-  background: #ffffff;
-  border: 1px solid #e1dcd3;
+  background: var(--chia-surface);
+  border: 1px solid var(--chia-hairline);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(28, 27, 26, 0.04);
+  box-shadow: var(--chia-shadow);
 }
 
 .module h2,
@@ -168,41 +270,41 @@ input[type=number],
 textarea,
 select,
 .vTextField {
-  border: 1px solid #d8d1c5;
+  border: 1px solid var(--chia-border);
   border-radius: 10px;
   padding: 8px 11px;
-  background-color: #faf7f2;
-  color: #1c1b1a;
+  background-color: var(--chia-input-bg);
+  color: var(--chia-ink);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: #4a4741;
-  background-color: #ffffff;
+  border-color: var(--chia-stone);
+  background-color: var(--chia-surface);
   outline: none;
 }
 
 /* Sidebar */
 #nav-sidebar {
-  background: #ffffff;
-  border-right: 1px solid #e1dcd3;
+  background: var(--chia-surface);
+  border-right: 1px solid var(--chia-hairline);
 }
 
 #nav-sidebar .current-model {
-  background: #f3ece0;
+  background: var(--chia-selected);
   border-left: 3px solid #2a72de;
 }
 
 /* Login Page */
 .login {
-  background: #f7f1e8;
+  background: var(--chia-bg);
 }
 
 .login #container {
-  background: #ffffff;
-  border: 1px solid #e1dcd3;
+  background: var(--chia-surface);
+  border: 1px solid var(--chia-hairline);
   border-radius: 24px;
-  box-shadow: 0 18px 44px rgba(28, 27, 26, 0.08);
+  box-shadow: var(--chia-shadow);
   overflow: hidden;
 }
