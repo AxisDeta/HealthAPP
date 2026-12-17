@@ -519,6 +519,7 @@ class ChiaHomecareFlowTests(TestCase):
         self.assertEqual(SiteMedia.objects.count(), 5)
         self.assertContains(resp, "hero-homecare.jpg")
         self.assertContains(resp, "Maternal Care Division")
+        self.assertContains(resp, "admin_oura.css")
 
     def test_django_admin_link_visible_only_to_super_admin(self):
         from .models import CaregiverAccess
